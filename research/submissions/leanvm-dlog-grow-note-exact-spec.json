@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM executor Dlog.grow/Dlog.note discrete-log table characterized exactly (formal)",
+  "claim": "For leanVM@b813e679 formal/Statement/Prover/Execute.lean, Contribution.result proves with no hypotheses on the table, target or exponent: grow is the identity below cover; at or above cover the new cover is exactly cover + 64*((n-cover)/64+1), strictly above n, at most n+64, congruent to cover mod 64; grow leaves noted unchanged and sets top = g^(new cover) when active; grow absorbs any smaller target (m <= n implies (grow n).grow m = grow n, including idempotence); targets in the same 64-block above cover are indistinguishable (block saturation); the execute initial table Dlog.empty.grow n has cover exactly 64*(n/64+1) in (n, n+64] and 0 mod 64; note leaves cover, top and coarse unchanged and its noted lookup is exact at every key (some k exactly at (g^k).lane, the old value elsewhere); and grow and note commute exactly, (note k).grow n = (grow n).note k, so the announce-vs-cover order in allocate does not change the table.",
+  "novelty": "Checked 2026-12-14 on research head c830fbf: GitHub PR search in MuncleUscles/verified-ethereum for Dlog.grow and Dlog.note both return zero results (re-checked immediately before filing); fixed-string grep over all 570 submissions and 531 artifacts on the research branch finds Dlog.grow 0, Dlog.note 0, and no slug containing dlog (Dlog.log appears in 2 submissions as a consumer, stating no grow/note law). The nearest open PRs characterize the consumers of this table (address resolution, memory) without stating any grow/note law. The non-trivial content is cross-definition: absorption for every m <= n, 64-block saturation, the sharp (n, n+64] cover bound with mod-64 congruence, the exact note lookup law at every key, and exact grow/note commutation. Ordinary formal characterization; no defect claimed.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM b813e679 formal/Statement/Prover/Execute.lean lines 74-130 (Idx, fill, Dlog, Dlog.empty, Dlog.grow, Dlog.note) and callers execute line 621, allocate line 431, frameAddress hint line 450",
+      "relationship": "Pinned upstream definitions characterized here; no upstream characterization lemmas for grow/note were found. The coarse-table contents produced by fill are deliberately not stated."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum open PR #1300 (cellAt/runAt address resolution exact) and #1295 (bitsBase/heapBase)",
+      "relationship": "Nearest related work: consumers of the Dlog table for address resolution. Neither states any law about grow or note themselves; this bundle characterizes the table operations, not address resolution."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum ve-executor-mem-write-once-exact (Mem.put/read/setCell exact, PR #967) and open PR #1711 (Mem merge/join)",
+      "relationship": "Same executor module and exact-characterization style, different object (write-once memory, not the discrete-log table). No dependency reused and nothing restated."
+    }
+  ],
+  "research_direction": "leanVM executor infrastructure: exact discrete-log table (Dlog.grow/Dlog.note) semantics of the pinned Statement.Prover.Execute primitives",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Prover/Execute.lean",
+        "title": "leanVM Prover/Execute.lean at b813e679",
+        "relationship": "Source of the exact Dlog, Dlog.empty, Dlog.grow and Dlog.note definitions formalized and characterized in this bundle.",
+        "priority_evidence": "Definitions read at the pinned commit on 2026-12-14 (Idx line 74, fill 77-79, Dlog 110-114, empty 117, grow 120-125, note 128-130) match the imported Statement.Prover.Execute module.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Formalization of pinned upstream definitions. Prior-art search on 2026-12-14 covered GitHub PR search for Dlog.grow and Dlog.note (both zero, re-checked before filing) and fixed-string grep over all 570 research submissions and 531 artifacts for Dlog.grow, Dlog.note and dlog slugs (all zero); nearest consumer PRs #1300/#1295 and memory PR #967/#1711 were read and state no grow/note law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-dlog-grow-note-exact-spec.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/leanvm-dlog-grow-note-exact-spec.json; hosted Lean verification (6 checkers, Lean 4.36.0) starts after the signed claim is submitted. The proof was also checked locally (Lean 4.19.0) against a faithful transcription of the pinned definitions with stub field/lane/generator, exit 0, axioms propext/Classical.choice/Quot.sound only, no sorry."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8EcB820a21651bEE8093599A429219d4Dff9628F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored (Mary, Muse Spark) under the direction of Irsyad: duplicate/territory scouting including artifact-source grep and open-PR search, statement design, Lean proof, and submission record. No credited dependency is reused.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "This characterizes only Dlog.grow and Dlog.note. It does not state the coarse-table contents produced by fill after grow, does not prove Dlog.log correct as a discrete logarithm, does not prove note idempotence as HashMap equality (only the exact lookup law, since Std.HashMap has no usable extensionality lemma here), and does not prove executor soundness/completeness, derefCell/heapBase resolution, or conformance of the Rust executor to these Lean definitions. Ordinary formal result; no defect or specification mismatch claimed."
+}
